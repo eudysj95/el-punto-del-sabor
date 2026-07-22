@@ -8,6 +8,8 @@ const productRoutes = require('./routes/products');
 const materialRoutes = require('./routes/materials');
 const configRoutes = require('./routes/config');
 const seedRoutes = require('./routes/seed');
+const accountRoutes = require('./routes/accounts');
+const transactionRoutes = require('./routes/transactions');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -22,6 +24,8 @@ app.use('/api/products', productRoutes);
 app.use('/api/materials', materialRoutes);
 app.use('/api/config', configRoutes);
 app.use('/api/seed', seedRoutes);
+app.use('/api/accounts', accountRoutes);
+app.use('/api/transactions', transactionRoutes);
 
 // Health check
 app.get('/api/health', (_req, res) => {
