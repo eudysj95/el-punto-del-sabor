@@ -5,9 +5,10 @@ const tabs = [
   { path: "/panaderia", label: "Panader\u00eda", emoji: "\u{1F35E}" },
   { path: "/mayor", label: "Mayor", emoji: "\u{1F4E6}" },
   { path: "/produccion", label: "Produc.", emoji: "\u{2699}\u{FE0F}" },
+  { path: "/fiados", label: "Fiados", emoji: "\u{1F4B3}" },
 ];
 
-export const BottomNav = ({ onAddClick }) => {
+export const BottomNav = () => {
   const location = useLocation();
 
   return (
@@ -32,16 +33,6 @@ export const BottomNav = ({ onAddClick }) => {
             </NavLink>
           );
         })}
-        <button
-          onClick={onAddClick}
-          className="flex flex-col items-center justify-center min-w-[48px] min-h-[48px] px-2 text-[var(--color-accent)] transition-colors"
-          aria-label="Agregar"
-        >
-          <span className="text-xl leading-none">{"\u{2795}"}</span>
-          <span className="text-[10px] mt-1 font-semibold leading-none">
-            Agregar
-          </span>
-        </button>
       </div>
     </nav>
   );

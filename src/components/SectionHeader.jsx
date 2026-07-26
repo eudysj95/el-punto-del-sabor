@@ -11,6 +11,7 @@ export const SectionHeader = () => {
     "/viveres": "V\u00edveres",
     "/mayor": "Precios al Mayor",
     "/produccion": "Producci\u00f3n",
+    "/fiados": "Fiados",
   };
 
   return (
