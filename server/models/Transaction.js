@@ -33,12 +33,13 @@ const transactionSchema = new mongoose.Schema({
 });
 
 // Ensure amount sign matches transaction type on save
+// charge (debt) = negative, payment (credit) = positive
 transactionSchema.pre('validate', function (next) {
-  if (this.type === 'charge' && this.amount < 0) {
-    this.amount = Math.abs(this.amount);
-  }
-  if (this.type === 'payment' && this.amount > 0) {
+  if (this.type === 'charge' && this.amount > 0) {
     this.amount = Math.abs(this.amount) * -1;
+  }
+  if (this.type === 'payment' && this.amount < 0) {
+    this.amount = Math.abs(this.amount);
   }
   next();
 });

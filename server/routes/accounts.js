@@ -4,7 +4,7 @@ const Account = require('../models/Account');
 const Transaction = require('../models/Transaction');
 const auth = require('../middleware/auth');
 
-// GET /api/accounts — list accounts, optional ?type= filter
+// GET /api/accounts — list accounts with computed balances, optional ?type= filter
 router.get('/', async (req, res) => {
   try {
     const filter = {};
@@ -12,7 +12,24 @@ router.get('/', async (req, res) => {
       filter.type = req.query.type;
     }
     const accounts = await Account.find(filter).sort({ name: 1 });
-    res.json(accounts);
+
+    // Compute balance for each account: SUM of all transaction amounts
+    // charge = positive, payment = negative (enforced by Transaction pre-validate hook)
+    const balances = await Transaction.aggregate([
+      { $match: { account: { $in: accounts.map((a) => a._id) } } },
+      { $group: { _id: '$account', balance: { $sum: '$amount' } } },
+    ]);
+
+    const balanceMap = Object.fromEntries(
+      balances.map((b) => [String(b._id), b.balance])
+    );
+
+    const accountsWithBalance = accounts.map((a) => ({
+      ...a.toObject(),
+      balance: balanceMap[String(a._id)] ?? 0,
+    }));
+
+    res.json(accountsWithBalance);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
