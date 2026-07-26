@@ -14,6 +14,12 @@ export const Fiados = () => {
     useContext(FiadoContext);
 
   const [selectedAccount, setSelectedAccount] = useState(null);
+  const [filterType, setFilterType] = useState(null); // null = all, "client", "worker"
+
+  const filteredAccounts = useMemo(() => {
+    if (!filterType) return accounts;
+    return accounts.filter((a) => a.type === filterType);
+  }, [accounts, filterType]);
 
   // Hook for account creation (list view)
   const accountCrud = useAccountCrud("account", accounts, refreshData);
@@ -190,15 +196,61 @@ export const Fiados = () => {
           message="No hay cuentas registradas"
         />
       ) : (
-        <div className="space-y-3">
-          {accounts.map((account) => (
-            <AccountCard
-              key={account._id}
-              account={account}
-              onClick={setSelectedAccount}
-            />
-          ))}
-        </div>
+        <>
+          {/* Filter toggle */}
+          <div className="flex rounded-xl border border-[var(--color-border)] overflow-hidden mb-4">
+            <button
+              type="button"
+              onClick={() => setFilterType(null)}
+              className={`flex-1 py-2.5 text-sm font-semibold transition-colors ${
+                filterType === null
+                  ? "bg-[var(--color-primary)] text-white"
+                  : "bg-[var(--color-surface-alt)] text-[var(--color-text-secondary)]"
+              }`}
+            >
+              Todos ({accounts.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterType("client")}
+              className={`flex-1 py-2.5 text-sm font-semibold transition-colors ${
+                filterType === "client"
+                  ? "bg-[var(--color-primary)] text-white"
+                  : "bg-[var(--color-surface-alt)] text-[var(--color-text-secondary)]"
+              }`}
+            >
+              Clientes ({accounts.filter((a) => a.type === "client").length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterType("worker")}
+              className={`flex-1 py-2.5 text-sm font-semibold transition-colors ${
+                filterType === "worker"
+                  ? "bg-[var(--color-primary)] text-white"
+                  : "bg-[var(--color-surface-alt)] text-[var(--color-text-secondary)]"
+              }`}
+            >
+              Trabajadores ({accounts.filter((a) => a.type === "worker").length})
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {filteredAccounts.length === 0 ? (
+              <EmptyState
+                emoji="🔍"
+                message={`No hay ${filterType === "client" ? "clientes" : "trabajadores"} registrados`}
+              />
+            ) : (
+              filteredAccounts.map((account) => (
+                <AccountCard
+                  key={account._id}
+                  account={account}
+                  onClick={setSelectedAccount}
+                />
+              ))
+            )}
+          </div>
+        </>
       )}
 
       {/* FAB to create account */}

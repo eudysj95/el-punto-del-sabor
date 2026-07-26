@@ -170,9 +170,13 @@ export function ListadoProvider({ children }) {
 
     // Best-effort server sync (only for valid positive values)
     if (value > 0) {
+      const key = ensureApiKey();
       fetch(`${API_BASE_URL}/config/exchange-rate`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(key ? { "X-API-Key": key } : {}),
+        },
         body: JSON.stringify({ rate: value }),
       }).catch(() => {
         // Silent fail — local update still applies

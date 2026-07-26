@@ -185,16 +185,13 @@ export const Produccion = () => {
               </label>
               <input
                 type="number"
-                min="0"
+                min="1"
                 step="1"
-                value={unidades || ""}
+                value={unidades}
                 onChange={(e) => {
                   const val = e.target.value;
-                  if (val === "" || val === "0") {
-                    setUnidades(0);
-                  } else {
-                    setUnidades(parseInt(val) || 0);
-                  }
+                  const parsed = parseInt(val, 10);
+                  setUnidades(Number.isNaN(parsed) ? 1 : Math.max(1, parsed));
                 }}
                 className="w-20 text-center rounded-xl text-[var(--color-text-primary)] bg-[var(--color-surface)] border border-[var(--color-border)] px-2 py-1 focus:outline-none focus:border-[var(--color-primary)] transition-colors"
               />
@@ -234,12 +231,12 @@ export const Produccion = () => {
             <div className="mt-4 p-3 bg-[var(--color-surface-alt)] rounded-xl space-y-2">
               <div className="flex justify-between text-[var(--color-text-primary)]">
                 <span className="font-semibold">Costo por unidad:</span>
-                <span>${costBreakdown.total.toFixed(2)}</span>
+                <span>${(costBreakdown.total / unidades).toFixed(2)} / Bs {((costBreakdown.total / unidades) * exchangeRate).toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-[var(--color-text-primary)] font-bold text-lg border-t border-[var(--color-border)] pt-2">
                 <span>Total ({unidades} {unidades === 1 ? 'unidad' : 'unidades'}):</span>
                 <span className="text-[var(--color-accent)]">
-                  ${(costBreakdown.total * unidades).toFixed(2)} / Bs {(costBreakdown.total * unidades * exchangeRate).toFixed(2)}
+                  ${costBreakdown.total.toFixed(2)} / Bs {(costBreakdown.total * exchangeRate).toFixed(2)}
                 </span>
               </div>
             </div>
